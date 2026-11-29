@@ -1,76 +1,77 @@
 # ETA Control Room
 
-**Live demo: [etademo.vercel.app](https://etademo.vercel.app)**. Every deal, broker and number in the demo is made up.
+**Live demo → [etademo.vercel.app](https://etademo.vercel.app)** (no login; all data is made up)
 
-A tablet-first "control room" for a search-fund acquisition search: one screen that shows outreach, NDAs, CIMs, bids and deadlines, so the searcher doesn't have to stitch Notion tables and Drive folders together every morning.
+![Walkthrough of the demo](docs/walkthrough.gif)
 
-I built it as the product owner of my own search. The real version runs privately on my Notion workspace and is gated because the CIMs are under NDA. This repo is the public copy, wired to a synthetic dataset.
+## In one sentence
 
-![Today](docs/today.jpg)
+A dashboard that turns two messy spreadsheets of sales leads into one screen showing what came in, what's stuck and what to do next. I built it for my own search to buy a small business.
+
+## The context, in plain terms
+
+Some people buy an existing small business and run it instead of starting one from scratch. This is called *Entrepreneurship Through Acquisition* (ETA). The search works like a sales funnel, run in reverse:
+
+1. **Reach out.** Contact business brokers about hundreds of businesses listed for sale.
+2. **Sign an NDA.** Brokers share details only after you sign a confidentiality agreement.
+3. **Get the CIM.** The *Confidential Information Memorandum* is the business's information packet: what it does, revenue, profit and asking price.
+4. **Screen.** Most deals get passed on quickly. A few move on to a non-binding offer (an *IOI* or *LOI*, i.e. letters of interest or intent) with hard deadlines.
+
+My process already tracked all of this in two Notion databases (Notion is a spreadsheet-like workspace). One holds every outreach, the other every CIM received. Automation scripts and I keep them updated.
 
 ## The problem
 
-An ETA search produces a lot of semi-structured exhaust:
+The data existed, but answering simple questions took digging:
 
-- Hundreds of broker listings inquired on, each moving through *inquiry → NDA → CIM*, or going quiet.
-- A pipeline of CIMs where most deals get passed on quickly and a handful go to IOI or LOI with hard deadlines.
-- Financials that brokers often **don't disclose**, such as the asking price or earnings.
+- *What came in today? What's waiting on me?*
+- *Which outreach approach actually gets replies?*
+- *Is this deal cheap or expensive compared with everything else I've seen?*
 
-The data already lived in two Notion databases, kept up to date by automation agents and by hand. What was missing was a way to see the funnel, the market and the next action at a glance, especially on a tablet.
+And brokers often **don't disclose key numbers** like price or profit, so naive charts were misleading.
 
-## Product decisions
+## What I built
 
-| Decision | Why |
+| Screen | Answers |
 |---|---|
-| **Read-only.** Notion stays the system of record. | Agents and manual edits already write to Notion. A second editable surface would create sync bugs and double entry. |
-| **"Undisclosed" is a first-class state, not an error.** | Missing financials are normal in lower middle market deals. Charts exclude those deals and *say how many* they left out, rather than plotting zeros or hiding the gap. |
-| **Every number is tagged `CIMs` or `Outreach`.** | User feedback: "is this median multiple from the CIMs I received or from everything I reached out to?" Two populations, two labels, everywhere. |
-| **A "Waiting on" panel, not a separate tracker.** | The only part of NDA→CIM tracking that matters day to day is *what's stuck*: NDAs to sign, and signed NDAs with no CIM after 7+ days. Oldest first. |
-| **The board shows all 10 statuses, with collapsible columns.** | Most deals end up "Passed". Showing that column makes the screening rate visible, and collapsing it keeps the active deals in focus. |
-| **No new fields to backfill.** | I declined a "pass reason" field: if a feature needs data nobody will enter, it ships broken. |
-| **Dark "control room" theme by default, plus a light theme.** | Used on a tablet, often at night. Both palettes were checked for color-blind safety with a validator, not by eye. |
+| **Today** | What arrived, this week vs. last, upcoming deadlines, what's stuck |
+| **Outreach** | A funnel from outreach → reply → NDA → CIM, reply rate by approach, the "waiting on" lists |
+| **Pipeline** | A board of every deal by status, with search and filters |
+| **Insights** | Price vs. profit for every deal, a map, industry mix, typical valuations |
+| **Deal page** | One deal's numbers, how it ranks against all the others, broker contact, timeline |
+| **Compare** | Up to four deals side by side |
 
-## Screens
-
-- **Today:** KPIs vs. last week, what arrived, a deal-flow calendar heatmap, deadlines, and the "waiting on" summary.
-- **Outreach:** a Sankey of every inquiry's outcome, reply rate by outreach path, days to CIM, the waiting-on lists, and a searchable table.
-- **Pipeline:** a kanban across all statuses. Column headers show count, total asking and how many are undisclosed. Filters for region, industry and earnings band.
-- **Insights:** asking vs. earnings on log axes with constant-multiple guide lines, a US state map, industry mix and a multiple distribution.
-- **Deal detail:** metrics with percentile ranks against every CIM, earnings trend, where the deal sits in the universe, broker card and outreach timeline.
-- **Compare:** up to four deals side by side, with the best value per row highlighted. Bookmarkable via URL.
-
-| Outreach | Pipeline | Insights |
+| Outreach funnel | Pipeline board | Price vs. profit |
 |---|---|---|
 | ![Outreach](docs/outreach.jpg) | ![Pipeline](docs/pipeline.jpg) | ![Insights](docs/insights.jpg) |
 
-## How it works
+## Product decisions (short version)
 
-```
-Notion (2 databases) ──read-only API──► getSnapshot()  ─► server components ─► ECharts (client)
-                                         cached 1h, ↻ to refresh
-```
+- **View-only.** Data is still edited in one place (Notion), so nothing goes out of sync.
+- **Missing numbers are shown as "Undisclosed"**, not zero. Charts say how many deals they had to leave out.
+- **Every number says where it comes from** ("CIMs" or "Outreach"). This was added after user feedback.
+- **One "waiting on" list instead of a whole tracker.** It shows only what's stuck.
+- **No new data entry.** I cut a feature that needed a field nobody would fill in.
 
-- **Next.js 16** (App Router, Cache Components, Partial Prerendering), **Tailwind 4**, **Apache ECharts** (one library for Sankey, calendar, scatter, map and bars, on canvas so it stays smooth on a tablet), and the Notion SDK.
-- **One snapshot:** both databases are fetched once, normalized into typed `Deal` / `Inquiry` models, and cached in Vercel's remote cache for an hour. A refresh button expires the cache tag.
-- **Security model** for the private deployment:
-  - A password gate issues a signed, HttpOnly session cookie (HMAC, 90 days).
-  - The proxy blocks unauthenticated requests, and every page *and* server action re-checks the session.
-  - Pages prerender only an empty shell, so deal data never lands in build output or a CDN.
-  - Noindex headers.
-  - The Notion integration has read-only scope on just two databases.
-- **Demo mode** (`DEMO_MODE=1`) swaps Notion for a seeded synthetic dataset and removes the login. That's what powers the public demo.
+The reasoning behind each is in the **[decision log](docs/DECISIONS.md)**. The original scope is in the **[one-page PRD](docs/PRD.md)**.
 
-## Run it
+## Impact
+
+- Replaces a daily check across two databases and a file drive with one screen. *[Placeholder: minutes saved per day]*
+- Surfaced stuck items (unsigned NDAs, overdue CIMs) that were previously easy to miss.
+- *[Placeholder: a decision it helped me make]*
+
+## How I built it with AI
+
+I acted as product manager and used an AI coding assistant (Claude Code) as the engineer. More in **[How I built this](docs/HOW-I-BUILT-THIS.md)**.
+
+## Tech, briefly
+
+TypeScript · Next.js (React) · Tailwind CSS · Apache ECharts · Notion API · hosted on Vercel. The private version sits behind a password because the real CIMs are confidential. This public copy runs on a generated sample dataset.
 
 ```bash
-npm install
-npm run dev        # no env needed: runs on demo data
+npm install && npm run dev   # runs locally on sample data, no setup needed
 ```
 
-To point it at your own Notion databases, copy `.env.example` to `.env.local` and fill in the values.
+## What's next
 
-## What I'd do next
-
-- A broker leaderboard: response rate and time-to-CIM by firm.
-- Listing a deal's Drive folder contents in the app, behind Google sign-in.
-- Status-change history (Notion's API doesn't expose it), via a nightly snapshot.
+See the **[roadmap issues](../../issues)**.

@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+/* ---- Theme tokens ----------------------------------------------------- */
+/* Dark is the default ("control room"); light is the calm pastel variant. */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d;
+  --surface: #1a1a19;
+  --surface-2: #232322;
+  --surface-3: #2c2c2a;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --ink: #f0efec;
+  --ink-2: #c3c2b7;
+  --muted: #898781;
+  --grid: #2c2c2a;
+  --axis: #383835;
+  --accent: #c6f36b; /* UI accent (nav, buttons) — never a data color */
+  --accent-ink: #0b0b0b;
+  --accent-soft: rgba(198, 243, 107, 0.12);
+  --s1: #3987e5; /* data: blue */
+  --s2: #d95926; /* data: orange */
+  --s3: #199e70; /* data: aqua */
+  --context: #6b6a66; /* data: recessive gray */
+  --good: #0ca30c;
+  --warning: #fab219;
+  --serious: #ec835a;
+  --critical: #d03b3b;
+  --tint-active: rgba(57, 135, 229, 0.1);
+  --tint-bidding: rgba(217, 89, 38, 0.11);
+  --tint-closed: rgba(255, 255, 255, 0.03);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px rgba(0, 0, 0, 0.35);
+  --glow: radial-gradient(1200px 500px at 15% -10%, rgba(57, 135, 229, 0.14), transparent 60%),
+    radial-gradient(900px 400px at 100% 0%, rgba(198, 243, 107, 0.06), transparent 60%);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #f3f3ef;
+  --surface: #fcfcfb;
+  --surface-2: #f4f4f0;
+  --surface-3: #ebeae5;
+  --border: rgba(11, 11, 11, 0.08);
+  --border-strong: rgba(11, 11, 11, 0.16);
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --accent: #4b3fd1;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(75, 63, 209, 0.1);
+  --s1: #2a78d6;
+  --s2: #eb6834;
+  --s3: #1baf7a;
+  --context: #b9b8b1;
+  --tint-active: #eaf2fc;
+  --tint-bidding: #fdeee7;
+  --tint-closed: #efeee9;
+  --shadow: 0 1px 2px rgba(11, 11, 11, 0.04), 0 6px 20px rgba(11, 11, 11, 0.05);
+  --glow: radial-gradient(1200px 500px at 15% -10%, rgba(42, 120, 214, 0.08), transparent 60%);
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-s1: var(--s1);
+  --color-s2: var(--s2);
+  --color-s3: var(--s3);
+  --color-context: var(--context);
+  --color-good: var(--good);
+  --color-warning: var(--warning);
+  --color-serious: var(--serious);
+  --color-critical: var(--critical);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+body {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background-image: var(--glow);
+  background-attachment: fixed;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+.chip-undisclosed {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px dashed var(--border-strong);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.btn-primary,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-primary:hover {
+  filter: brightness(1.05);
+}
+.btn-ghost {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-weight: 500;
+}
+.btn-ghost:hover {
+  background: var(--surface-2);
+}
+.scroll-x {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-3) transparent;
+}
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
+}

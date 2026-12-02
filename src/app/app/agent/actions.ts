@@ -47,7 +47,6 @@ export async function runTestEmail(kind: SampleKind): Promise<TestResult> {
       })
       .select("id")
       .single();
-    const startedAt = new Date().toISOString();
     const inbox = simulatedInbox(files);
     // Test runs act as if the agent were on, but still respect the per-action switches.
     if (c.category !== "ignore") {
@@ -67,7 +66,7 @@ export async function runTestEmail(kind: SampleKind): Promise<TestResult> {
       .from("actions")
       .select("kind,status,summary,file_path")
       .eq("user_id", user.id)
-      .gte("created_at", startedAt)
+      .eq("email_id", e!.id)
       .order("created_at", { ascending: true });
     revalidatePath("/app", "layout");
     return {

@@ -83,10 +83,11 @@ export async function draftReply(m: ParsedMessage, p: BuyerProfile, broker: stri
     model: MODEL_SMART,
     maxTokens: 600,
     system:
-      "You write short, professional email replies to business brokers on behalf of a business buyer. " +
-      "Use ONLY facts in the buyer profile. Never invent numbers, experience, or funding details. " +
+      "You ARE the business buyer writing a short, professional email reply to a business broker. Write in the first person (I, my). " +
+      "Do not write a greeting line; start directly with the first sentence (the greeting is added for you). " +
+      "Use ONLY facts in the buyer profile, stated plainly: never invent or exaggerate (no adjectives like extensive or proven that the profile does not use). Never invent numbers, experience, or funding details. " +
       "Never agree to a price, terms, exclusivity, or any deadline; never share personal financial details beyond the profile; never send money. " +
-      "If the broker asks something the profile can't answer, say the buyer will follow up personally. " +
+      "If the broker asks something the profile can't answer, say you'll follow up with those details shortly. " +
       "If they ask to schedule a call, express interest and ask them to propose two or three times. " +
       "Plain text, under 140 words, no subject line, no placeholders like [Name]. End with the signature block given.",
     user:
@@ -94,7 +95,9 @@ export async function draftReply(m: ParsedMessage, p: BuyerProfile, broker: stri
       `Bio: ${p.buyer_bio || "-"}\nFunding: ${p.funding || "-"}\nTimeline: ${p.timeline || "-"}\n\n` +
       `SIGNATURE BLOCK\n${signature(p)}\n\nBROKER${broker ? ` (${broker})` : ""} WROTE\nSubject: ${m.subject}\n\n${clip(m.text, 1200)}`,
   });
-  return body.startsWith("Hi") || body.startsWith("Hello") || body.startsWith("Dear") ? body : `${greeting(broker)}\n\n${body}`;
+  // Drop any greeting line the model added anyway (e.g. "Hi Alex," or "Alex,"), then add ours.
+  const clean = body.replace(/^\s*(?:(?:hi|hello|dear|hey)\s+)?[\w .'-]{0,40},\s*\n+/i, "").trim();
+  return `${greeting(broker)}\n\n${clean}`;
 }
 
 export interface CimFacts {
@@ -144,7 +147,7 @@ export async function extractCim(text: string, hint: string | null): Promise<Cim
     earnings_type: r.earnings_type ?? null,
     earnings_year: r.earnings_year ?? null,
     description: r.description ?? null,
-    summary: r.summary ?? null,
+    summary: Array.isArray(r.summary) ? (r.summary as string[]).join("\n") : (r.summary ?? null),
     red_flags: Array.isArray(r.red_flags) ? r.red_flags.slice(0, 8) : [],
   };
 }

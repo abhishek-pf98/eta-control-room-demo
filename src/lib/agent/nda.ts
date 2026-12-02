@@ -3,7 +3,7 @@ import { PDFDocument, PDFTextField, PDFCheckBox, StandardFonts, rgb, type PDFFon
 import fontkit from "@pdf-lib/fontkit";
 import { getDocumentProxy } from "unpdf";
 import { askJson, MODEL_SMART } from "../groq";
-import { SIGNATURE_FONT_WOFF_BASE64 } from "./signature-font";
+import { SIGNATURE_FONT_TTF_BASE64 } from "./signature-font";
 
 export interface Signer {
   legalName: string;
@@ -114,6 +114,7 @@ async function layoutLines(buf: Buffer, pageCount: number) {
   const pdf = await getDocumentProxy(new Uint8Array(buf));
   const first = Math.max(1, pageCount - 2);
   const lines: string[] = [];
+  const blanks: Blank[] = [];
   const sizes: Record<number, { w: number; h: number }> = {};
   for (let p = first; p <= pageCount; p++) {
     const page = await pdf.getPage(p);
@@ -126,7 +127,20 @@ async function layoutLines(buf: Buffer, pageCount: number) {
       const y = Math.round(it.transform[5]);
       const key = [...rows.keys()].find((k) => Math.abs(k - y) <= 2) ?? y;
       const arr = rows.get(key) ?? [];
-      arr.push({ x: Math.round(it.transform[4]), text: it.str, end: Math.round(it.transform[4] + it.width) });
+      const x0 = it.transform[4];
+      const per = it.str.length ? it.width / it.str.length : 0;
+      // Split "Label: ______" into a label segment and a blank segment (widths proportional to characters).
+      const m = it.str.match(/_{3,}/);
+      if (m && m.index !== undefined) {
+        const before = it.str.slice(0, m.index).trimEnd();
+        const bx = x0 + per * m.index;
+        const bend = bx + per * m[0].length;
+        if (before) arr.push({ x: Math.round(x0), text: before, end: Math.round(x0 + per * before.length) });
+        arr.push({ x: Math.round(bx), text: "____", end: Math.round(bend) });
+        blanks.push({ page: p, y, x: bx, end: bend });
+      } else {
+        arr.push({ x: Math.round(x0), text: it.str, end: Math.round(x0 + it.width) });
+      }
       rows.set(key, arr);
     }
     for (const [y, items] of [...rows.entries()].sort((a, b) => b[0] - a[0])) {
@@ -135,30 +149,48 @@ async function layoutLines(buf: Buffer, pageCount: number) {
       lines.push(`p${p} y=${y}: ${text}`);
     }
   }
-  return { lines: lines.slice(-160), sizes };
+  return { lines: lines.slice(-160), sizes, blanks };
+}
+
+interface Blank {
+  page: number;
+  y: number;
+  x: number;
+  end: number;
+}
+
+/** Snap a value onto the blank on its line (if any) so it never overlaps the label. */
+function snap(p: Placement, blanks: Blank[]): Placement {
+  const onLine = blanks.filter((b) => b.page === p.page && Math.abs(b.y - p.y) <= 5);
+  if (!onLine.length) return p;
+  const b = onLine.sort((a, c) => Math.abs(a.x - p.x) - Math.abs(c.x - p.x))[0];
+  return { ...p, x: b.x + 4, y: b.y + 2 };
 }
 
 async function placeByLayout(buf: Buffer, doc: PDFDocument): Promise<{ placements: Placement[]; reason?: string }> {
-  const { lines, sizes } = await layoutLines(buf, doc.getPageCount());
+  const { lines, sizes, blanks } = await layoutLines(buf, doc.getPageCount());
   if (!lines.length) return { placements: [], reason: "The NDA is a scanned image with no readable text." };
   const res = await askJson<{ placements?: Placement[]; reason?: string }>({
     model: MODEL_SMART,
     maxTokens: 1200,
+    effort: "medium",
     system:
       "You place a business BUYER's details onto an NDA PDF. The buyer is the party receiving confidential information " +
       "(called Recipient, Buyer, Prospective Purchaser, Receiving Party, Interested Party, or similar). " +
       "Input: text lines as `pN y=Y: text{x=X1..X2} ...` in PDF points, origin bottom-left. Underscores ____ mark blanks. " +
       "Return JSON {\"placements\":[{\"kind\":\"signature|name|title|company|date|address|email|phone\",\"page\":N,\"x\":X,\"y\":Y}],\"reason\":\"...\"}. " +
       "Rules: only fill the buyer/recipient block, never the seller, broker, company, or disclosing-party block. " +
-      "Put each value on the same line as its label, starting ~6pt right of the label's end (x2+6), at the label's y+1; " +
-      "if the blank is a line of underscores, start at that underscore's x+4. Include a signature placement only if a buyer signature spot exists. " +
+      "Put each value on the same line as its label. If that line has a blank (____{x=..}), use the blank's x and the line's y; " +
+      "otherwise start 6pt right of the label's end (x2+6) at the label's y. Include a signature placement only if a buyer signature spot exists. " +
       "If the document has a single unlabeled signature block meant for the reader, treat it as the buyer's. If unsure, return no placements and explain in reason.",
     user: lines.join("\n"),
   });
-  const placements = (res.placements ?? []).filter((p) => {
-    const sz = sizes[p.page];
-    return sz && p.x >= 0 && p.x < sz.w - 20 && p.y > 10 && p.y < sz.h - 10;
-  });
+  const placements = (res.placements ?? [])
+    .filter((p) => {
+      const sz = sizes[p.page];
+      return sz && p.x >= 0 && p.x < sz.w - 20 && p.y > 10 && p.y < sz.h - 10;
+    })
+    .map((p) => snap(p, blanks));
   return { placements, reason: res.reason };
 }
 
@@ -171,7 +203,7 @@ export async function signNda(buf: Buffer, signer: Signer): Promise<SignResult> 
     return { ok: false, method: "layout", filled: [], reason: "The PDF couldn't be opened (it may be password-protected)." };
   }
   doc.registerFontkit(fontkit);
-  const sig = await doc.embedFont(Buffer.from(SIGNATURE_FONT_WOFF_BASE64, "base64"));
+  const sig = await doc.embedFont(Buffer.from(SIGNATURE_FONT_TTF_BASE64, "base64"));
   const helv = await doc.embedFont(StandardFonts.Helvetica);
 
   // 1) Fillable form fields

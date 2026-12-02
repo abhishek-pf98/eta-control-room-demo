@@ -13,11 +13,17 @@ function groq(): Groq {
 }
 
 /** Ask for a JSON object back. Free-tier limits are ~8K tokens/min, so keep inputs short. */
-export async function askJson<T>(opts: { model?: string; system: string; user: string; maxTokens?: number }): Promise<T> {
+type Effort = "low" | "medium" | "high";
+
+// gpt-oss models reason before answering; reasoning tokens count toward max_completion_tokens,
+// so budgets below include headroom for it.
+export async function askJson<T>(opts: { model?: string; system: string; user: string; maxTokens?: number; effort?: Effort }): Promise<T> {
   const res = await groq().chat.completions.create({
     model: opts.model ?? MODEL_FAST,
     temperature: 0.2,
-    max_completion_tokens: opts.maxTokens ?? 1200,
+    reasoning_effort: opts.effort ?? "low",
+    include_reasoning: false,
+    max_completion_tokens: (opts.maxTokens ?? 1200) + 1500,
     response_format: { type: "json_object" },
     messages: [
       { role: "system", content: opts.system },
@@ -28,11 +34,13 @@ export async function askJson<T>(opts: { model?: string; system: string; user: s
   return JSON.parse(text) as T;
 }
 
-export async function askText(opts: { model?: string; system: string; user: string; maxTokens?: number }): Promise<string> {
+export async function askText(opts: { model?: string; system: string; user: string; maxTokens?: number; effort?: Effort }): Promise<string> {
   const res = await groq().chat.completions.create({
     model: opts.model ?? MODEL_SMART,
     temperature: 0.4,
-    max_completion_tokens: opts.maxTokens ?? 800,
+    reasoning_effort: opts.effort ?? "low",
+    include_reasoning: false,
+    max_completion_tokens: (opts.maxTokens ?? 800) + 1500,
     messages: [
       { role: "system", content: opts.system },
       { role: "user", content: opts.user },

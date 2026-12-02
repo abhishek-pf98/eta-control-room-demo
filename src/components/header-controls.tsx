@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut, Moon, RefreshCw, Sun } from "lucide-react";
-import { logout, refreshData } from "@/app/actions";
+import { refreshData, signOut } from "@/app/actions";
 import { useTheme } from "./chart";
 
 export function ThemeToggle() {
@@ -31,8 +31,8 @@ export function RefreshButton() {
   const router = useRouter();
   return (
     <button
-      aria-label="Refresh data from Notion"
-      title="Refresh data from Notion"
+      aria-label="Refresh data"
+      title="Refresh data"
       disabled={pending}
       onClick={() =>
         start(async () => {
@@ -50,7 +50,7 @@ export function RefreshButton() {
 
 export function LogoutButton() {
   return (
-    <form action={logout}>
+    <form action={signOut}>
       <button
         aria-label="Sign out"
         title="Sign out"

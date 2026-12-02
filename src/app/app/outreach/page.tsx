@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ExternalLink, FileSignature, Hourglass } from "lucide-react";
-import { requireSession } from "@/lib/session";
+import { requireViewer } from "@/lib/session";
 import { getSnapshot } from "@/lib/data";
 import { STATUS_GROUP, type Inquiry } from "@/lib/models";
 import { CIM_OVERDUE_DAYS, byOutreachPath, reachedLevel, timeToCim, waitingOn, type WaitingItem } from "@/lib/analytics";
@@ -21,8 +21,8 @@ export default function OutreachPage() {
 }
 
 async function Outreach() {
-  await requireSession();
-  const snap = await getSnapshot();
+  const viewer = await requireViewer();
+  const snap = await getSnapshot(viewer);
   const { inquiries, deals } = snap;
   const today = todayISO();
   const dealById = new Map(deals.map((d) => [d.id, d]));

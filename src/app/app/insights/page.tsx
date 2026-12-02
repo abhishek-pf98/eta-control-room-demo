@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireSession } from "@/lib/session";
+import { requireViewer } from "@/lib/session";
 import { getSnapshot } from "@/lib/data";
 import { STATUS_GROUP, headlineEarnings } from "@/lib/models";
 import { dealMetricPool, weeklySeries } from "@/lib/analytics";
@@ -29,8 +29,8 @@ function median(xs: number[]) {
 }
 
 async function Insights() {
-  await requireSession();
-  const snap = await getSnapshot();
+  const viewer = await requireViewer();
+  const snap = await getSnapshot(viewer);
   const { deals } = snap;
   const { points, missing } = universePoints(deals);
   const pool = dealMetricPool(deals);
@@ -105,7 +105,7 @@ async function Insights() {
               const e = headlineEarnings(d).value;
               return (
                 <li key={d.id}>
-                  <Link href={`/deals/${d.id}`} className="block rounded-lg px-2 py-1.5 -mx-2 hover:bg-surface-2">
+                  <Link href={`/app/deals/${d.id}`} className="block rounded-lg px-2 py-1.5 -mx-2 hover:bg-surface-2">
                     <div className={`text-sm truncate ${STATUS_GROUP[d.status] === "closed" ? "text-ink-2" : "font-medium"}`}>{d.name}</div>
                     <div className="text-xs text-muted tabular">
                       {d.asking != null ? money(d.asking) : "Asking undisclosed"} · {e != null ? money(e) : "Earnings undisclosed"}

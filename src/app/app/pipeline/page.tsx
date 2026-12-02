@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { requireSession } from "@/lib/session";
+import { requireViewer } from "@/lib/session";
 import { getSnapshot } from "@/lib/data";
 import { todayISO } from "@/lib/format";
 import { activeDeals } from "@/lib/analytics";
@@ -18,8 +18,8 @@ export default function PipelinePage() {
 }
 
 async function Pipeline() {
-  await requireSession();
-  const snap = await getSnapshot();
+  const viewer = await requireViewer();
+  const snap = await getSnapshot(viewer);
   const active = activeDeals(snap.deals).length;
   return (
     <>

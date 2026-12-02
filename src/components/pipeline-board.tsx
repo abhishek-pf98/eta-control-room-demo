@@ -209,7 +209,7 @@ function DealCard({ deal, today }: { deal: Deal; today: string }) {
   const days = deal.nextDeadline ? daysBetween(today, deal.nextDeadline) : null;
   return (
     <Link
-      href={`/deals/${deal.id}`}
+      href={`/app/deals/${deal.id}`}
       className="cv-auto block rounded-xl bg-surface border border-line p-3 hover:border-line-strong hover:-translate-y-px transition shadow-[var(--shadow)]"
     >
       <div className="font-medium text-sm leading-snug line-clamp-2">{deal.name}</div>

@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Crown } from "lucide-react";
-import { requireSession } from "@/lib/session";
+import { requireViewer } from "@/lib/session";
 import { getSnapshot } from "@/lib/data";
 import { STATUS_GROUP, headlineEarnings, type Deal } from "@/lib/models";
 import { money, multipleStr, pct, shortDate } from "@/lib/format";
@@ -13,7 +13,7 @@ import { DealUniverse } from "@/components/charts/deal-universe";
 
 export const metadata: Metadata = { title: "Compare" };
 
-export default function ComparePage({ searchParams }: PageProps<"/compare">) {
+export default function ComparePage({ searchParams }: PageProps<"/app/compare">) {
   return (
     <Suspense fallback={<Skeleton rows={1} />}>
       <Compare searchParams={searchParams} />
@@ -27,9 +27,9 @@ const growth = (d: Deal) =>
   d.earnings2024 && d.earnings2025 ? (d.earnings2025 - d.earnings2024) / Math.abs(d.earnings2024) : null;
 
 async function Compare({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireSession();
+  const viewer = await requireViewer();
   const sp = await searchParams;
-  const snap = await getSnapshot();
+  const snap = await getSnapshot(viewer);
   const raw = typeof sp.ids === "string" ? sp.ids.split(",") : [];
   const byId = new Map(snap.deals.map((d) => [d.id, d]));
   const ids = [...new Set(raw)].filter((id) => byId.has(id)).slice(0, 4);
@@ -72,7 +72,7 @@ async function Compare({ searchParams }: { searchParams: Promise<Record<string, 
                   <th className="w-[190px]" />
                   {chosen.map((d) => (
                     <th key={d.id} className="text-left font-normal p-4 align-top">
-                      <Link href={`/deals/${d.id}`} className="font-semibold text-[15px] hover:underline leading-snug block">
+                      <Link href={`/app/deals/${d.id}`} className="font-semibold text-[15px] hover:underline leading-snug block">
                         {d.name}
                       </Link>
                       <div className="mt-2">

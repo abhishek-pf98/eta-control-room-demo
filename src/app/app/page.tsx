@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight, FileSignature, Hourglass } from "lucide-react";
-import { requireSession } from "@/lib/session";
+import { requireViewer } from "@/lib/session";
 import { getSnapshot } from "@/lib/data";
 import {
   CIM_OVERDUE_DAYS,
@@ -28,8 +28,8 @@ export default function TodayPage() {
 }
 
 async function Today() {
-  await requireSession();
-  const snap = await getSnapshot();
+  const viewer = await requireViewer();
+  const snap = await getSnapshot(viewer);
   const { deals, inquiries } = snap;
   const today = todayISO();
   const w = weekWindows(today);
@@ -93,7 +93,7 @@ async function Today() {
           value={next ? relDays(daysBetween(today, next.nextDeadline!)) : "—"}
           sub={
             next ? (
-              <Link href={`/deals/${next.id}`} className="hover:underline line-clamp-2" title={`${next.deadlineNote ?? "Deadline"} · ${next.name}`}>
+              <Link href={`/app/deals/${next.id}`} className="hover:underline line-clamp-2" title={`${next.deadlineNote ?? "Deadline"} · ${next.name}`}>
                 {next.deadlineNote ?? "Deadline"} · {next.name}
               </Link>
             ) : (
@@ -116,12 +116,12 @@ async function Today() {
 
         <Card source="outreach" eyebrow="Waiting on" title="Your move, or the broker's">
           <div className="grid grid-cols-2 gap-3">
-            <Link href="/outreach#waiting" className="rounded-2xl bg-surface-2 p-4 hover:ring-1 hover:ring-line-strong transition">
+            <Link href="/app/outreach#waiting" className="rounded-2xl bg-surface-2 p-4 hover:ring-1 hover:ring-line-strong transition">
               <FileSignature size={18} className="text-s1" />
               <div className="text-3xl font-semibold mt-3 tabular">{wait.signNda.length}</div>
               <div className="text-xs text-ink-2 mt-1">NDAs to sign</div>
             </Link>
-            <Link href="/outreach#waiting" className="rounded-2xl bg-surface-2 p-4 hover:ring-1 hover:ring-line-strong transition">
+            <Link href="/app/outreach#waiting" className="rounded-2xl bg-surface-2 p-4 hover:ring-1 hover:ring-line-strong transition">
               <Hourglass size={18} className="text-s2" />
               <div className="text-3xl font-semibold mt-3 tabular">{wait.cimOverdueCount}</div>
               <div className="text-xs text-ink-2 mt-1">CIMs overdue ({CIM_OVERDUE_DAYS}+ days)</div>
@@ -135,7 +135,7 @@ async function Today() {
               </div>
             ))}
           </div>
-          <Link href="/outreach#waiting" className="mt-4 inline-flex items-center gap-1 text-sm text-accent font-medium">
+          <Link href="/app/outreach#waiting" className="mt-4 inline-flex items-center gap-1 text-sm text-accent font-medium">
             Open the list <ArrowRight size={14} />
           </Link>
         </Card>

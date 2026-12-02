@@ -7,7 +7,7 @@ export function DealRow({ deal, right }: { deal: Deal; right?: React.ReactNode }
   const e = headlineEarnings(deal);
   return (
     <Link
-      href={`/deals/${deal.id}`}
+      href={`/app/deals/${deal.id}`}
       className="flex items-center gap-3 rounded-xl px-3 py-2.5 -mx-3 hover:bg-surface-2 transition"
     >
       <div className="min-w-0 flex-1">

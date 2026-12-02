@@ -55,7 +55,7 @@ export function DealUniverse({
       deps={[points, highlight.join(","), compact]}
       onClick={(params) => {
         const d = params.data as { id?: string } | undefined;
-        if (d?.id) router.push(`/deals/${d.id}`);
+        if (d?.id) router.push(`/app/deals/${d.id}`);
       }}
       build={(p) => ({
         grid: { left: compact ? 48 : 60, right: compact ? 28 : 40, top: compact ? 16 : 40, bottom: compact ? 36 : 44 },

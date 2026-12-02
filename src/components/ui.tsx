@@ -3,7 +3,6 @@ import { STATUS_GROUP, type DealStatus, type Snapshot } from "@/lib/models";
 import { money, timeAgo, UNDISCLOSED } from "@/lib/format";
 import { FileText, Send } from "lucide-react";
 import { LogoutButton, RefreshButton, ThemeToggle } from "./header-controls";
-import { DEMO } from "@/lib/mode";
 
 /** Where a number comes from: the CIMs in the Pipeline DB, or the BizBuySell outreach tracker. */
 export type Source = "cims" | "outreach" | "both";
@@ -51,7 +50,7 @@ export function PageHeader({
         {snapshot && <Freshness snapshot={snapshot} />}
         <RefreshButton />
         <ThemeToggle />
-        {!DEMO && <LogoutButton />}
+        <LogoutButton />
       </div>
     </header>
   );
@@ -62,7 +61,7 @@ function Freshness({ snapshot }: { snapshot: Snapshot }) {
   return (
     <div className="hidden md:flex items-center gap-2 text-xs text-muted mr-1">
       <span className={`size-2 rounded-full ${snapshot.source === "demo" ? "bg-warning" : "bg-good"}`} />
-      {snapshot.source === "demo" ? "Demo data" : "Notion"} · {ago}
+      {snapshot.source === "demo" ? "Demo data" : "Live"} · {ago}
     </div>
   );
 }

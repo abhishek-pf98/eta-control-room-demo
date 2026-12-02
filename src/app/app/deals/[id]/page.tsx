@@ -11,7 +11,7 @@ import {
   Phone,
   TriangleAlert,
 } from "lucide-react";
-import { requireSession } from "@/lib/session";
+import { requireViewer } from "@/lib/session";
 import { getSnapshot } from "@/lib/data";
 import { headlineEarnings, type Deal, type Inquiry } from "@/lib/models";
 import { dealMetricPool, inquiryByDeal } from "@/lib/analytics";
@@ -21,7 +21,7 @@ import { EarningsTrend } from "@/components/charts/earnings-trend";
 import { DealUniverse } from "@/components/charts/deal-universe";
 import { universePoints } from "@/lib/universe";
 
-export default function DealPage({ params }: PageProps<"/deals/[id]">) {
+export default function DealPage({ params }: PageProps<"/app/deals/[id]">) {
   return (
     <Suspense fallback={<Skeleton rows={2} />}>
       <DealDetail params={params} />
@@ -30,9 +30,9 @@ export default function DealPage({ params }: PageProps<"/deals/[id]">) {
 }
 
 async function DealDetail({ params }: { params: Promise<{ id: string }> }) {
-  await requireSession();
+  const viewer = await requireViewer();
   const { id } = await params;
-  const snap = await getSnapshot();
+  const snap = await getSnapshot(viewer);
   const deal = snap.deals.find((d) => d.id === id);
   if (!deal) notFound();
   const inquiry = inquiryByDeal(snap.inquiries).get(deal.id);
@@ -52,7 +52,7 @@ async function DealDetail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <Link href="/pipeline" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-3">
+      <Link href="/app/pipeline" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink mb-3">
         <ArrowLeft size={14} /> Pipeline
       </Link>
       <PageHeader
@@ -78,7 +78,7 @@ async function DealDetail({ params }: { params: Promise<{ id: string }> }) {
             <ExternalLink size={16} /> Open in Notion
           </a>
         )}
-        <Link href={`/compare?ids=${deal.id}`} className="btn-ghost">
+        <Link href={`/app/compare?ids=${deal.id}`} className="btn-ghost">
           <GitCompareArrows size={16} /> Compare
         </Link>
         {inquiry?.listingUrl && (

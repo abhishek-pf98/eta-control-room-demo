@@ -11,7 +11,7 @@ export function ComparePicker({ items, selected }: { items: PickItem[]; selected
   const router = useRouter();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(selected.length === 0);
-  const go = (ids: string[]) => router.push(ids.length ? `/compare?ids=${ids.join(",")}` : "/compare");
+  const go = (ids: string[]) => router.push(ids.length ? `/app/compare?ids=${ids.join(",")}` : "/app/compare");
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();

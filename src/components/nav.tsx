@@ -3,19 +3,31 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Columns3, GitCompareArrows, LayoutDashboard, ScatterChart, Send } from "lucide-react";
+import {
+  Bot,
+  Columns3,
+  GitCompareArrows,
+  LayoutDashboard,
+  ListChecks,
+  ScatterChart,
+  Send,
+  Settings,
+} from "lucide-react";
 
 const ITEMS = [
-  { href: "/", label: "Today", icon: LayoutDashboard },
-  { href: "/outreach", label: "Outreach", icon: Send },
-  { href: "/pipeline", label: "Pipeline", icon: Columns3 },
-  { href: "/insights", label: "Insights", icon: ScatterChart },
-  { href: "/compare", label: "Compare", icon: GitCompareArrows },
+  { href: "/app", label: "Today", icon: LayoutDashboard, mobile: true },
+  { href: "/app/listings", label: "Listings", icon: ListChecks, mobile: true },
+  { href: "/app/agent", label: "Agent", icon: Bot, mobile: true },
+  { href: "/app/outreach", label: "Outreach", icon: Send, mobile: false },
+  { href: "/app/pipeline", label: "Pipeline", icon: Columns3, mobile: true },
+  { href: "/app/insights", label: "Insights", icon: ScatterChart, mobile: false },
+  { href: "/app/compare", label: "Compare", icon: GitCompareArrows, mobile: false },
+  { href: "/app/settings", label: "Settings", icon: Settings, mobile: true },
 ];
 
 function isActive(path: string, href: string) {
-  if (href === "/") return path === "/";
-  return path.startsWith(href) || (href === "/pipeline" && path.startsWith("/deals"));
+  if (href === "/app") return path === "/app";
+  return path.startsWith(href) || (href === "/app/pipeline" && path.startsWith("/app/deals"));
 }
 
 export function SideNav() {
@@ -30,8 +42,8 @@ function SideNavLive() {
 }
 function SideNavView({ path }: { path: string }) {
   return (
-    <nav className="hidden lg:flex fixed inset-y-0 left-0 w-[88px] flex-col items-center gap-2 py-5 border-r border-line bg-surface/70 backdrop-blur z-30">
-      <div className="size-11 rounded-2xl bg-accent text-accent-ink grid place-items-center font-bold mb-4">CR</div>
+    <nav className="hidden lg:flex fixed inset-y-0 left-0 w-[88px] flex-col items-center gap-1.5 py-5 border-r border-line bg-surface/70 backdrop-blur z-30 overflow-y-auto">
+      <Link href="/" className="size-11 rounded-2xl bg-accent text-accent-ink grid place-items-center font-bold mb-3">CR</Link>
       {ITEMS.map(({ href, label, icon: Icon }) => {
         const active = isActive(path, href);
         return (
@@ -65,7 +77,7 @@ function BottomNavView({ path }: { path: string }) {
   return (
     <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-line bg-surface/90 backdrop-blur pb-[env(safe-area-inset-bottom)]">
       <div className="grid grid-cols-5">
-        {ITEMS.map(({ href, label, icon: Icon }) => {
+        {ITEMS.filter((i) => i.mobile).map(({ href, label, icon: Icon }) => {
           const active = isActive(path, href);
           return (
             <Link

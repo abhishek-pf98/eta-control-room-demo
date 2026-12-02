@@ -76,6 +76,19 @@ export interface Deal {
   brokerPhone: string | null;
   brokerEmail: string | null;
   lastEdited: string; // ISO datetime
+  // Agent / AI fields (multi-user app; absent in demo data)
+  cimPath?: string | null;
+  cimLink?: string | null;
+  aiSummary?: string | null;
+  aiRedFlags?: RedFlag[] | null;
+  buyBoxScore?: number | null;
+  buyBoxReason?: string | null;
+}
+
+export interface RedFlag {
+  flag: string;
+  detail: string;
+  severity: "low" | "medium" | "high";
 }
 
 export interface Inquiry {
@@ -113,7 +126,7 @@ export interface Snapshot {
   deals: Deal[];
   inquiries: Inquiry[];
   fetchedAt: string; // ISO
-  source: "notion" | "demo";
+  source: "db" | "demo";
 }
 
 /** Headline earnings: FY2025, else TTM, else FY2024 — always labeled. */

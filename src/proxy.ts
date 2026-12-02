@@ -1,28 +1,48 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
-import { DEMO } from "@/lib/mode";
+import { createServerClient } from "@supabase/ssr";
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, supabaseConfigured } from "@/lib/supabase/env";
 
-// Optimistic gate in front of everything except the login page and static
-// assets. Pages and server actions re-check the session themselves (lib/session).
+const DEMO_COOKIE = "cr_demo";
+
+// Refreshes the Supabase session cookie and gates /app/*. Pages and server
+// actions re-check the viewer themselves (lib/session.ts); this is the first gate.
 export async function proxy(request: NextRequest) {
-  const ok = DEMO || (await verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value));
-  let res: NextResponse;
-  if (ok) {
-    res = NextResponse.next();
-  } else if (request.nextUrl.pathname.startsWith("/api/")) {
-    res = NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  } else {
+  let response = NextResponse.next({ request });
+  const path = request.nextUrl.pathname;
+  const isApp = path === "/app" || path.startsWith("/app/");
+  const isDemo = request.cookies.get(DEMO_COOKIE)?.value === "1";
+
+  let signedIn = false;
+  if (supabaseConfigured) {
+    const supabase = createServerClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll: (list, headers) => {
+          list.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+          Object.entries(headers ?? {}).forEach(([k, v]) => response.headers.set(k, v));
+        },
+      },
+    });
+    const { data } = await supabase.auth.getClaims();
+    signedIn = Boolean(data?.claims?.sub);
+  }
+
+  if (isApp && !signedIn && !isDemo) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
-    res = NextResponse.redirect(url);
+    return NextResponse.redirect(url);
   }
-  res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-  return res;
+  if (isApp) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
 }
 
 export const config = {
   matcher: [
-    "/((?!login|_next/static|_next/image|favicon.ico|icon|apple-icon|manifest.webmanifest|robots.txt).*)",
+    // Everything except static assets and the job endpoints (those check their own secret).
+    "/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|manifest.webmanifest|robots.txt|api/jobs|fonts).*)",
   ],
 };

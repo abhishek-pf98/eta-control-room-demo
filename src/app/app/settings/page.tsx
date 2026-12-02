@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Dancing_Script } from "next/font/google";
+import { Great_Vibes } from "next/font/google";
 import { Mail, ShieldCheck } from "lucide-react";
 import { requireViewer } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -12,7 +12,7 @@ import { deleteAccount, saveAgentSwitches } from "./actions";
 
 export const metadata: Metadata = { title: "Settings" };
 
-const signature = Dancing_Script({ subsets: ["latin"], weight: ["600"] });
+const signature = Great_Vibes({ subsets: ["latin"], weight: ["400"] });
 
 export default function SettingsPage({ searchParams }: PageProps<"/app/settings">) {
   return (
@@ -105,12 +105,31 @@ async function Settings({ searchParams }: { searchParams: Promise<Record<string,
           </Card>
 
           <Card eyebrow="Step 4" title={<span className="inline-flex items-center gap-2"><Mail size={16} /> Connect your email</span>}>
+            {sp.gmail && (
+              <p className={`text-sm mb-3 ${sp.gmail === "connected" ? "text-good" : sp.gmail === "disconnected" ? "text-ink-2" : "text-critical"}`}>
+                {sp.gmail === "connected"
+                  ? "Gmail connected."
+                  : sp.gmail === "disconnected"
+                    ? "Gmail disconnected."
+                    : sp.gmail === "no-refresh"
+                      ? "Google didn't grant offline access. Remove the app at myaccount.google.com/permissions, then connect again."
+                      : "Couldn't connect Gmail. Please try again."}
+              </p>
+            )}
             {gmail ? (
-              <div className="text-sm">
-                <div className="font-medium">{gmail.google_email}</div>
-                <div className="text-muted mt-1">
-                  Status: {gmail.status}
-                  {gmail.last_checked_at ? ` · last checked ${new Date(gmail.last_checked_at).toLocaleString()}` : ""}
+              <div className="text-sm space-y-3">
+                <div>
+                  <div className="font-medium">{gmail.google_email}</div>
+                  <div className="text-muted mt-1">
+                    {gmail.status === "active" ? "Connected" : gmail.status === "revoked" ? "Access revoked. Reconnect below." : "Error. Reconnect below."}
+                    {gmail.last_checked_at ? ` · last checked ${new Date(gmail.last_checked_at).toLocaleString("en-US", { timeZone: "America/New_York" })}` : " · not checked yet"}
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  {gmail.status !== "active" && <a href="/api/gmail/connect" className="btn-primary">Reconnect</a>}
+                  <form action="/api/gmail/disconnect" method="post">
+                    <button className="btn-ghost">Disconnect</button>
+                  </form>
                 </div>
               </div>
             ) : (

@@ -12,6 +12,7 @@ import {
   ScatterChart,
   Send,
   Settings,
+  Sparkles,
 } from "lucide-react";
 
 const ITEMS = [
@@ -22,6 +23,7 @@ const ITEMS = [
   { href: "/app/pipeline", label: "Pipeline", icon: Columns3, mobile: true },
   { href: "/app/insights", label: "Insights", icon: ScatterChart, mobile: false },
   { href: "/app/compare", label: "Compare", icon: GitCompareArrows, mobile: false },
+  { href: "/app/ask", label: "Ask", icon: Sparkles, mobile: false },
   { href: "/app/settings", label: "Settings", icon: Settings, mobile: true },
 ];
 

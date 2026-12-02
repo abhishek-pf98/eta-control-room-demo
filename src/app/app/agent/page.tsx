@@ -5,10 +5,11 @@ import { requireViewer } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
 import { Card, Empty, PageHeader, Skeleton } from "@/components/ui";
 import { shortDate } from "@/lib/format";
+import { TestInbox } from "./test-inbox";
 
 export const metadata: Metadata = { title: "Agent" };
 
-type Action = { id: string; kind: string; status: string; summary: string; created_at: string };
+type Action = { id: string; kind: string; status: string; summary: string; created_at: string; file_path?: string | null };
 
 const DEMO_ACTIONS: Action[] = [
   { id: "1", kind: "nda_signed", status: "done", summary: "Signed NDA for Commercial HVAC Services (Dallas) and replied to the broker", created_at: new Date().toISOString() },
@@ -27,6 +28,7 @@ const LABEL: Record<string, string> = {
   reach_out: "Reached out",
   needs_you: "Needs you",
   error: "Error",
+  test_reply: "Test reply",
 };
 
 export default function AgentPage() {
@@ -44,7 +46,7 @@ async function Agent() {
     const supabase = await supabaseServer();
     const { data } = await supabase
       .from("actions")
-      .select("id,kind,status,summary,created_at")
+      .select("id,kind,status,summary,created_at,file_path")
       .order("created_at", { ascending: false })
       .limit(200);
     actions = data ?? [];
@@ -54,6 +56,9 @@ async function Agent() {
   return (
     <>
       <PageHeader title="Agent" subtitle="What your inbox agent did, and what it needs from you." />
+      <Card className="mb-4" eyebrow="Test inbox" title="Try the agent on made-up broker emails">
+        <TestInbox demo={viewer.kind === "demo"} />
+      </Card>
       <div className="grid lg:grid-cols-3 gap-4">
         <Card eyebrow="Needs you" title={`${needs.length} waiting`}>
           {needs.length === 0 ? (
@@ -79,7 +84,14 @@ async function Agent() {
               {done.map((a) => (
                 <li key={a.id} className="py-3 flex items-start gap-3 text-sm">
                   <span className="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-xs text-ink-2">{LABEL[a.kind] ?? a.kind}</span>
-                  <span className="flex-1 text-ink">{a.summary}</span>
+                  <span className="flex-1 text-ink">
+                    {a.summary}
+                    {a.file_path && (
+                      <a href={`/api/files?path=${encodeURIComponent(a.file_path)}`} target="_blank" rel="noreferrer" className="ml-2 text-accent text-xs font-medium">
+                        Open file
+                      </a>
+                    )}
+                  </span>
                   <span className="text-xs text-muted whitespace-nowrap">{shortDate(a.created_at)}</span>
                 </li>
               ))}

@@ -106,11 +106,13 @@ async function Settings({ searchParams }: { searchParams: Promise<Record<string,
 
           <Card eyebrow="Step 4" title={<span className="inline-flex items-center gap-2"><Mail size={16} /> Connect your email</span>}>
             {sp.gmail && (
-              <p className={`text-sm mb-3 ${sp.gmail === "connected" ? "text-good" : sp.gmail === "disconnected" ? "text-ink-2" : "text-critical"}`}>
+              <p className={`text-sm mb-3 ${sp.gmail === "connected" ? "text-good" : sp.gmail === "disconnected" || sp.gmail === "unavailable" ? "text-ink-2" : "text-critical"}`}>
                 {sp.gmail === "connected"
                   ? "Gmail connected."
                   : sp.gmail === "disconnected"
                     ? "Gmail disconnected."
+                    : sp.gmail === "unavailable"
+                    ? "Gmail connections aren't switched on yet. Use the Test inbox on the Agent page to try the agent."
                     : sp.gmail === "no-refresh"
                       ? "Google didn't grant offline access. Remove the app at myaccount.google.com/permissions, then connect again."
                       : "Couldn't connect Gmail. Please try again."}

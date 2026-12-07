@@ -1,6 +1,6 @@
 # ETA Control Room
 
-**Live demo → [etademo.vercel.app](https://etademo.vercel.app)** (no login; all data is made up)
+**Live demo → [etademo.vercel.app](https://etademo.vercel.app)** (click **Try the demo**, no sign-up needed; all data is made up)
 
 ![Walkthrough of the demo](docs/walkthrough.gif)
 
@@ -40,9 +40,20 @@ And brokers often **don't disclose key numbers** like price or profit, so naive 
 | **Deal page** | One deal's numbers, how it ranks against all the others, broker contact, timeline |
 | **Compare** | Up to four deals side by side |
 
-| Outreach funnel | Pipeline board | Price vs. profit |
-|---|---|---|
-| ![Outreach](docs/outreach.jpg) | ![Pipeline](docs/pipeline.jpg) | ![Insights](docs/insights.jpg) |
+### Outreach funnel
+Where every inquiry ended up: replied, NDA signed, CIM received, or dropped off.
+
+![Outreach funnel](docs/outreach.jpg)
+
+### Pipeline board
+Every deal by stage, with asking price, earnings and multiple on each card.
+
+![Pipeline board](docs/pipeline.jpg)
+
+### Price vs. profit
+Every deal on one chart. Dots near the bottom dashed line (2×) are the cheapest for what they earn.
+
+![Price vs. profit](docs/insights.jpg)
 
 ## Product decisions (short version)
 

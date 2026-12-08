@@ -4,8 +4,6 @@
 
 ![Walkthrough of the demo](docs/walkthrough.gif)
 
-[Watch the sharper HD version (MP4)](docs/walkthrough.mp4)
-
 ## In one sentence
 
 A dashboard that turns two messy spreadsheets of sales leads into one screen showing what came in, what's stuck and what to do next. I built it for my own search to buy a small business.
